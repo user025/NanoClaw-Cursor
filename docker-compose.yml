@@ -1,0 +1,24 @@
+# 在容器中运行 cursor-claw
+# 1. 宿主机安装 agent: curl https://cursor.com/install -fsSL | bash
+# 2. 取消下面 volumes 里 agent 挂载的注释，并改成你本机 agent 路径（which agent）
+# 3. 在 .env 里设置 CURSOR_API_KEY（或 export 后 docker compose up）
+# 4. docker compose up --build
+
+services:
+  claw:
+    build: .
+    container_name: cursor-claw
+    environment:
+      - CURSOR_CLAW_DATA=/data
+      - CURSOR_CLAW_AGENT_TIMEOUT_MS=300000
+      - CURSOR_API_KEY=${CURSOR_API_KEY:-}
+    volumes:
+      - claw-data:/data
+      # 挂载宿主机 agent（Linux 宿主机必选；.env 中设置 AGENT_BIN_PATH=$(which agent)）
+      - ${AGENT_BIN_PATH:-/usr/local/bin/agent}:/usr/local/bin/agent:ro
+    stdin_open: true
+    tty: true
+    restart: "no"
+
+volumes:
+  claw-data:
